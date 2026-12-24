@@ -660,9 +660,6 @@ html[data-season] .subhead {
 
 /* The boot screen must not sit on a transparent backdrop. */
 html[data-season] .boot { background-color: var(--canvas) !important; background-image:none !important; opacity:1 !important; }
-/* v4.1.1: season rule above must not clobber the boot fade-out.
-   Once .is-done is set, let the transition run instead of snapping. */
-html[data-season] .boot.is-done { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 html[data-season] .boot-title, html[data-season] .gate-title { color: var(--ink) !important; }
 html[data-season] .boot-bar { background-color: color-mix(in srgb, var(--ink) 14%, transparent) !important; }
 html[data-season] .boot-bar > span { background-color: var(--accent) !important; }

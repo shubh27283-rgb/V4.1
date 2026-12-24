@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="icons/og-preview.png" />
 <meta name="twitter:creator" content="@shubham_29051" />
 
-<link rel="manifest" href="manifest.webmanifest?v=4.1.1" />
+<link rel="manifest" href="manifest.webmanifest?v=4.1.0" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
@@ -27,9 +27,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <!-- season.js must run before the stylesheets (README load order) -->
-<script src="season.js?v=4.1.1"></script>
-<link rel="stylesheet" href="styles.css?v=4.1.1" />
-<link rel="stylesheet" href="styles-revamp.css?v=4.1.1" />
+<script src="season.js?v=4.1.0"></script>
+<link rel="stylesheet" href="styles.css?v=4.1.0" />
+<link rel="stylesheet" href="styles-revamp.css?v=4.1.0" />
 <script>
   (function () {
     try {
@@ -91,6 +91,7 @@
     <p class="boot-sig">by <strong>Shubham</strong> · <a href="https://instagram.com/shubham_29051" target="_blank" rel="noopener me">@shubham_29051</a></p>
   </div>
 </div>
+
 
 <!-- ═══════════════ LANDING / HERO ═══════════════ -->
 <section id="landing" class="landing" aria-label="Welcome">
@@ -771,8 +772,40 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="penguin.js?v=4.1.1"></script>
-<script src="app.js?v=4.1.1"></script>
+<script src="penguin.js?v=4.1.0"></script>
+<script src="app.js?v=4.1.0"></script>
+<script>
+/* Service-worker lifecycle: register, and activate a newly deployed worker
+   as soon as it is waiting, so users are never stuck on a stale app.js
+   after a revamp deploy. */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      // A new worker is installing — nudge it to take over when ready.
+      reg.addEventListener("updatefound", function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", function () {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            nw.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
+      // Check for an update on every load.
+      reg.update().catch(function () {});
+    }).catch(function () {});
+  });
+
+  // When the new worker takes control, reload once to run the fresh app.js.
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (window.__cqReloading) return;
+    window.__cqReloading = true;
+    location.reload();
+  });
+})();
+</script>
 
 <!-- ═══════════════ SIGN-OUT MODAL ═══════════════ -->
 <div id="signOutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="signOutTitle">

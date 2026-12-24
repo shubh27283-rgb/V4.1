@@ -1,47 +1,3 @@
-## v4.1.1 — 24 December 2026
-
-### Fixed
-- **Dead sign-out button on Profile.** `#profileSignOut` (in `.profile-hero`) had no
-  listener; `wireProfile()` now wires it alongside `#signOutBtnProfile`.
-- **Sign-in failures were swallowed.** `#googleSignInBtn` used a bare
-  `.catch(() => toast("Sign-in cancelled."))`; `#toast` lives inside `#app`, which is
-  hidden behind the gate. It now routes through `handleAuthError()` / `setAuthNotice()`,
-  so domain-authorisation, offline and disabled-provider cases surface on the gate,
-  and the redirect fallback is reachable.
-- **Stale local data on sign-out.** `doSignOut()` only removed `cq-cache` (never
-  written). It now clears `cq-cache`, `cq-entries`, `cq-meta` and `cq-profile`, so a
-  second user on a shared browser no longer inherits the previous account's drafts.
-- **Stale wax-seal state on date switch.** `sealState()` ran only at boot; it now also
-  runs inside `hydrateEditor()`, so switching dates refreshes the seal visual.
-- **Boot fade snapped under a season theme.** `html[data-season] .boot { opacity:1
-  !important }` outranked `#loadingScreen.boot.is-done { opacity:0 }`. Added an
-  explicit `html[data-season] .boot.is-done` override so the fade-out runs.
-- **Duplicate Service Worker registration.** `sw.js` was registered by both `app.js`
-  (`registerSW()`) and an inline IIFE in `index.html`, each with its own
-  `updatefound`/`SKIP_WAITING` path. The inline block is removed; `app.js` is the
-  single registration path, and it now also calls `reg.update()` on load and reloads
-  once on `controllerchange` (guarded by `window.__cqReloading`) so deploys refresh
-  open tabs without a manual hard reload.
-- **Missing precache entries.** `icons/icon-maskable-512.png`, `icons/icon-1024.png`,
-  `icons/maker-avatar.png` and `icons/og-preview.png` are referenced by the manifest
-  and `index.html` but were not in the SW `SHELL`; they are now precached.
-
-### Changed
-- **Overflow guard aligned to the documented rule.** `styles.css` now ships
-  `.shell{overflow-x:clip}` and `body{overflow-x:clip}`, matching the v4.0.3
-  layout notes. `clip` (not `hidden`) is used so the guard does not create a
-  scroll container and cannot break the `position:sticky` rail/inspector.
-- Version bumped to 4.1.1 across `sw.js`, `manifest.webmanifest` and the `?v=`
-  query strings in `index.html`.
-
-### Still to verify manually (unchanged)
-- Firebase Console → Authentication → Settings → Authorized domains must list the
-  Vercel production/custom domain.
-- Season/UI smoke test: `cq-season-sim` (2026-12-25 → 2026-12-26), manual theme
-  override persistence across reload, 360–430px mobile header/CTA spacing.
-
----
-
 ## v4.1.0 — 24 December 2026
 
 ### Added
@@ -97,11 +53,8 @@ Five tabs could not fit at 320px; the 5th (Profile, 46px) overflowed to 340px.
 Fixed: `.tab{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap}`.
 
 ### Overflow guard
-`.shell{overflow-x:clip}`, `body{overflow-x:clip}`, `min-width:0` on containers,
-`max-width:100%` on media — no child can push the page sideways. `clip` is used
-rather than `hidden` deliberately: `hidden` makes the element a scroll
-container, which can break the `position:sticky` `.rail`/`.inspector`; `clip`
-enforces the same horizontal guard without that side effect.
+`.shell{overflow-x:clip}`, `min-width:0` on containers, `max-width:100%` on
+media — no child can push the page sideways.
 
 ## Assets added (were missing entirely)
 `icons/` — icon-192, icon-512, icon-maskable-512 (mark inside the 80% adaptive

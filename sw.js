@@ -8,7 +8,7 @@
    • Install caches each asset independently, so one missing file can no
      longer abort the whole install.
    ============================================================ */
-const VERSION = "4.1.1";
+const VERSION = "4.1.0";
 const CACHE = "cq-shell-" + VERSION;
 const SHELL = [
   "./",
@@ -20,11 +20,7 @@ const SHELL = [
   "./app.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png",
-  "./icons/icon-1024.png",
-  "./icons/maker-avatar.png",
-  "./icons/og-preview.png"
+  "./icons/icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

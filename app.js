@@ -345,7 +345,7 @@ function hydrateEditor(key){
   state.editingKey=key; const e=getEntry(key), ed=$("editor");
   if(!ed) return;
   ed.innerHTML=e?sanitize(e.html,true):"";
-  refreshHeader(); updateCounts(); renderInspector(); sealState();
+  refreshHeader(); updateCounts(); renderInspector();
 }
 function updateCounts(){
   const ed=$("editor"); if(!ed) return;
@@ -1052,7 +1052,7 @@ async function doSignOut(){
     await auth.signOut();
     // Clear per-session UI so the gate is clean for the next person.
     try{ state.user=null; state.entries={}; state.dirty=new Set(); }catch(e){}
-    try{ ["cq-cache","cq-entries","cq-meta","cq-profile"].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    try{ localStorage.removeItem("cq-cache"); }catch(e){}
     try{ if($("editor")) $("editor").innerHTML=""; if($("entryTitle")) $("entryTitle").value=""; }catch(e){}
     closeSignOut();
     toast("Signed out. See you soon.");
@@ -1095,7 +1095,6 @@ function wireProfile(){
   $("signOutBtn")?.addEventListener("click",openSignOut);
   $("signOutBtnM")?.addEventListener("click",openSignOut);
   $("signOutBtnProfile")?.addEventListener("click",openSignOut);
-  $("profileSignOut")?.addEventListener("click",openSignOut);
   $("signOutCancel")?.addEventListener("click",closeSignOut);
   $("signOutScrim")?.addEventListener("click",closeSignOut);
   $("signOutConfirm")?.addEventListener("click",doSignOut);
@@ -1177,7 +1176,7 @@ function wire(){
   $("confirmOk")?.addEventListener("click",()=>{ const cb=state.confirmCb; closeConfirm(); cb&&cb(); });
   $("savePill")?.addEventListener("click",()=>{ if($("savePill").dataset.state==="error"){ toast("Retrying sync…"); pushToCloud(Array.from(state.dirty)); } });
 
-  if(auth) $("googleSignInBtn")?.addEventListener("click",()=>{ setAuthNotice(""); auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(handleAuthError); });
+  if(auth) $("googleSignInBtn")?.addEventListener("click",()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(()=>toast("Sign-in cancelled.")));
   wireProfile();
   $("syncNowBtn")?.addEventListener("click",async()=>{ setSave("saving"); await pushToCloud(); toast("Synced."); });
 
@@ -1301,16 +1300,7 @@ function registerSW(){
         const nw=reg.installing; if(!nw) return;
         nw.addEventListener("statechange",()=>{ if(nw.state==="installed") nudge(); });
       });
-      // Check for an update on every load so a deploy is picked up without a hard reload.
-      reg.update().catch(()=>{});
     }).catch(()=>{});
-  });
-  // When a new worker takes control, reload once to run the fresh app.js.
-  // Guarded so a reload loop is impossible.
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{
-    if(window.__cqReloading) return;
-    window.__cqReloading = true;
-    location.reload();
   });
 }
 function armLoaderFailsafe(){
